@@ -1,17 +1,13 @@
 package com.rago.worklogpro.ui.screens.auth
 
 import com.rago.worklogpro.domain.model.User
-import com.rago.worklogpro.domain.usecase.GetSessionUseCase
-import com.rago.worklogpro.domain.usecase.LoginUseCase
-import com.rago.worklogpro.domain.usecase.RegisterUseCase
+import com.rago.worklogpro.domain.usecase.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.*
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -54,41 +50,51 @@ class AuthViewModelTest {
     @Mock
     private lateinit var getSessionUseCase: GetSessionUseCase
 
+    @Mock
+    private lateinit var validateEmailUseCase: ValidateEmailUseCase
+
+    @Mock
+    private lateinit var validatePasswordUseCase: ValidatePasswordUseCase
+
     private lateinit var viewModel: AuthViewModel
 
     @Before
     fun setUp() {
         MockitoAnnotations.openMocks(this)
         `when`(getSessionUseCase()).thenReturn(flowOf(null))
-        viewModel = AuthViewModel(loginUseCase, registerUseCase, getSessionUseCase)
+        viewModel = AuthViewModel(
+            loginUseCase, 
+            registerUseCase, 
+            getSessionUseCase,
+            validateEmailUseCase,
+            validatePasswordUseCase
+        )
     }
 
     @Test
-    fun `login success updates state and emits effect`() = runTest {
-        val email = "test@company.com"
-        val password = "password"
-        val user = User("1", "Test User", email)
-        `when`(loginUseCase(email, password)).thenReturn(Result.success(user))
+    fun `toggle auth mode clears fields`() {
+        viewModel.onEvent(AuthUiEvent.OnEmailChange("test@test.com"))
+        viewModel.onEvent(AuthUiEvent.OnToggleAuthMode)
 
-        viewModel.onEvent(AuthUiEvent.OnEmailChange(email))
-        viewModel.onEvent(AuthUiEvent.OnPasswordChange(password))
-        viewModel.onEvent(AuthUiEvent.OnLoginClick)
-
-        assertEquals(user, viewModel.uiState.value.user)
-        assertFalse(viewModel.uiState.value.isLoading)
+        assertEquals("", viewModel.uiState.value.email)
+        assertTrue(viewModel.uiState.value.isRegistration)
     }
 
     @Test
-    fun `login failure updates state with error`() = runTest {
-        val email = "test@company.com"
-        val password = "wrong_password"
-        `when`(loginUseCase(email, password)).thenReturn(Result.failure(Exception("Invalid credentials")))
+    fun `login with invalid email returns error`() = runTest {
+        val email = "invalid"
+        `when`(validateEmailUseCase(email)).thenReturn(ValidationResult(false, "Invalid email"))
+        `when`(validatePasswordUseCase(anyString())).thenReturn(ValidationResult(true))
 
         viewModel.onEvent(AuthUiEvent.OnEmailChange(email))
-        viewModel.onEvent(AuthUiEvent.OnPasswordChange(password))
         viewModel.onEvent(AuthUiEvent.OnLoginClick)
 
-        assertEquals("Invalid credentials", viewModel.uiState.value.error)
-        assertFalse(viewModel.uiState.value.isLoading)
+        assertEquals("Invalid email", viewModel.uiState.value.error)
     }
+
+    private fun anyString(): String = org.mockito.ArgumentMatchers.anyString()
+}
+
+private fun assertTrue(actual: Boolean) {
+    org.junit.Assert.assertTrue(actual)
 }

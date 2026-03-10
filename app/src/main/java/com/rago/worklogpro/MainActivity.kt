@@ -15,10 +15,14 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.rago.worklogpro.ui.screens.auth.AuthScreen
+import com.rago.worklogpro.ui.screens.auth.SplashScreen
 import com.rago.worklogpro.ui.screens.main.MainScreen
 import com.rago.worklogpro.ui.theme.WorkLogProTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.serialization.Serializable
+
+@Serializable
+object Splash : NavKey
 
 @Serializable
 object Auth : NavKey
@@ -33,13 +37,26 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             WorkLogProTheme {
-                val backStack = rememberNavBackStack(Auth)
+                val backStack = rememberNavBackStack(Splash)
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     NavDisplay(
                         modifier = Modifier.padding(innerPadding),
                         backStack = backStack,
                         entryProvider = entryProvider {
+                            entry<Splash> {
+                                SplashScreen(
+                                    viewModel = hiltViewModel(),
+                                    onNavigateToAuth = {
+                                        backStack.clear()
+                                        backStack.add(Auth)
+                                    },
+                                    onNavigateToHome = {
+                                        backStack.clear()
+                                        backStack.add(Home)
+                                    }
+                                )
+                            }
                             entry<Auth> {
                                 AuthScreen(
                                     viewModel = hiltViewModel(),
