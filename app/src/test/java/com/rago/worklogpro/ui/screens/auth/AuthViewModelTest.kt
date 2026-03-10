@@ -3,6 +3,7 @@ package com.rago.worklogpro.ui.screens.auth
 import com.rago.worklogpro.R
 import com.rago.worklogpro.domain.model.User
 import com.rago.worklogpro.domain.usecase.*
+import com.rago.worklogpro.ui.util.UiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -89,15 +90,18 @@ class AuthViewModelTest {
     }
 
     @Test
-    fun `login with invalid email returns error resource id`() = runTest {
+    fun `login with invalid email returns error ui text`() = runTest {
         val email = "invalid"
-        `when`(validateEmailUseCase(email)).thenReturn(ValidationResult(false, "Error"))
+        `when`(validateEmailUseCase(email)).thenReturn(
+            ValidationResult(false, UiText.StringResource(R.string.error_invalid_email))
+        )
         `when`(validatePasswordUseCase(anyString())).thenReturn(ValidationResult(true))
 
         viewModel.onEvent(AuthUiEvent.OnEmailChange(email))
         viewModel.onEvent(AuthUiEvent.OnLoginClick)
 
-        assertEquals(R.string.error_invalid_email, viewModel.uiState.value.error)
+        val error = viewModel.uiState.value.error as UiText.StringResource
+        assertEquals(R.string.error_invalid_email, error.resId)
     }
 
     @Test

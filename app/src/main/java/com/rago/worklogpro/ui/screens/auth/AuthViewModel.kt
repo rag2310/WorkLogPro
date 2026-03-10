@@ -8,6 +8,7 @@ import com.rago.worklogpro.domain.usecase.LoginUseCase
 import com.rago.worklogpro.domain.usecase.RegisterUseCase
 import com.rago.worklogpro.domain.usecase.ValidateEmailUseCase
 import com.rago.worklogpro.domain.usecase.ValidatePasswordUseCase
+import com.rago.worklogpro.ui.util.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,13 +75,12 @@ class AuthViewModel @Inject constructor(
         val passwordResult = validatePasswordUseCase(state.password)
 
         if (!emailResult.successful) {
-            val errorRes = if (state.email.isBlank()) R.string.error_empty_email else R.string.error_invalid_email
-            _uiState.update { it.copy(error = errorRes) }
+            _uiState.update { it.copy(error = emailResult.errorMessage) }
             return
         }
         
         if (!passwordResult.successful) {
-            _uiState.update { it.copy(error = R.string.error_password_too_short) }
+            _uiState.update { it.copy(error = passwordResult.errorMessage) }
             return
         }
 
@@ -102,7 +102,12 @@ class AuthViewModel @Inject constructor(
                     _effect.emit(AuthUiEffect.NavigateToHome)
                 },
                 onFailure = { error ->
-                    _uiState.update { it.copy(isLoading = false, error = R.string.error_invalid_credentials) }
+                    _uiState.update { 
+                        it.copy(
+                            isLoading = false, 
+                            error = UiText.StringResource(R.string.error_invalid_credentials) 
+                        ) 
+                    }
                 }
             )
         }
@@ -112,7 +117,7 @@ class AuthViewModel @Inject constructor(
         val state = _uiState.value
 
         if (state.fullName.isBlank()) {
-            _uiState.update { it.copy(error = R.string.error_empty_name) }
+            _uiState.update { it.copy(error = UiText.StringResource(R.string.error_empty_name)) }
             return
         }
 
@@ -120,13 +125,12 @@ class AuthViewModel @Inject constructor(
         val passwordResult = validatePasswordUseCase(state.password)
 
         if (!emailResult.successful) {
-            val errorRes = if (state.email.isBlank()) R.string.error_empty_email else R.string.error_invalid_email
-            _uiState.update { it.copy(error = errorRes) }
+            _uiState.update { it.copy(error = emailResult.errorMessage) }
             return
         }
         
         if (!passwordResult.successful) {
-            _uiState.update { it.copy(error = R.string.error_password_too_short) }
+            _uiState.update { it.copy(error = passwordResult.errorMessage) }
             return
         }
 
@@ -148,12 +152,17 @@ class AuthViewModel @Inject constructor(
                     _effect.emit(AuthUiEffect.NavigateToHome)
                 },
                 onFailure = { error ->
-                    val errorRes = if (error.message?.contains("exists", ignoreCase = true) == true) {
+                    val errorResId = if (error.message?.contains("exists", ignoreCase = true) == true) {
                         R.string.error_user_exists
                     } else {
                         R.string.error_fill_all_fields
                     }
-                    _uiState.update { it.copy(isLoading = false, error = errorRes) }
+                    _uiState.update { 
+                        it.copy(
+                            isLoading = false, 
+                            error = UiText.StringResource(errorResId)
+                        ) 
+                    }
                 }
             )
         }

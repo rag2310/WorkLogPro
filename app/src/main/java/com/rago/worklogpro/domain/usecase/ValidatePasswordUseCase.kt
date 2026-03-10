@@ -1,5 +1,7 @@
 package com.rago.worklogpro.domain.usecase
 
+import com.rago.worklogpro.R
+import com.rago.worklogpro.ui.util.UiText
 import javax.inject.Inject
 
 class ValidatePasswordUseCase @Inject constructor() {
@@ -7,7 +9,7 @@ class ValidatePasswordUseCase @Inject constructor() {
         if (password.length < 8) {
             return ValidationResult(
                 successful = false,
-                errorMessage = "La contraseña debe tener al menos 8 caracteres"
+                errorMessage = UiText.StringResource(R.string.error_password_too_short)
             )
         }
         val containsLettersAndDigits = password.any { it.isDigit() } &&
@@ -15,7 +17,7 @@ class ValidatePasswordUseCase @Inject constructor() {
         if (!containsLettersAndDigits) {
             return ValidationResult(
                 successful = false,
-                errorMessage = "La contraseña debe contener letras y números"
+                errorMessage = UiText.StringResource(R.string.error_password_no_digits_or_letters)
             )
         }
         return ValidationResult(successful = true)

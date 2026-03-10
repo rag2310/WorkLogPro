@@ -1,5 +1,7 @@
 package com.rago.worklogpro.domain.usecase
 
+import com.rago.worklogpro.R
+import com.rago.worklogpro.ui.util.UiText
 import javax.inject.Inject
 
 class ValidateEmailUseCase @Inject constructor() {
@@ -9,13 +11,13 @@ class ValidateEmailUseCase @Inject constructor() {
         if (email.isBlank()) {
             return ValidationResult(
                 successful = false,
-                errorMessage = "El correo no puede estar vacío"
+                errorMessage = UiText.StringResource(R.string.error_empty_email)
             )
         }
         if (!emailRegex.matches(email)) {
             return ValidationResult(
                 successful = false,
-                errorMessage = "Ese no es un correo válido"
+                errorMessage = UiText.StringResource(R.string.error_invalid_email)
             )
         }
         return ValidationResult(successful = true)

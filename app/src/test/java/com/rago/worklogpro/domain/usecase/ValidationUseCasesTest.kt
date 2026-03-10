@@ -1,6 +1,7 @@
 package com.rago.worklogpro.domain.usecase
 
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -13,7 +14,7 @@ class ValidationUseCasesTest {
     fun `email with empty string returns error`() {
         val result = validateEmail("")
         assertFalse(result.successful)
-        assertTrue(result.errorMessage!!.isNotEmpty())
+        assertNotNull(result.errorMessage)
     }
 
     @Test

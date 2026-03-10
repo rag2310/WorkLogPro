@@ -1,11 +1,12 @@
 package com.rago.worklogpro.ui.screens.auth
 
 import com.rago.worklogpro.domain.model.User
+import com.rago.worklogpro.ui.util.UiText
 
 data class AuthUiState(
     val isLoading: Boolean = false,
     val user: User? = null,
-    val error: Int? = null,
+    val error: UiText? = null,
     val email: String = "",
     val fullName: String = "",
     val password: String = "",

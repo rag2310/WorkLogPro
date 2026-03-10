@@ -185,10 +185,10 @@ private fun AuthContent(
                 }
             }
 
-            state.error?.let { errorResId ->
+            state.error?.let { errorUiText ->
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = stringResource(errorResId),
+                    text = errorUiText.asString(),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium
                 )
