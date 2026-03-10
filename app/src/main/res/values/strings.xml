@@ -20,6 +20,8 @@
     <string name="error_password_too_short">La contraseña debe tener al menos 8 caracteres</string>
     <string name="error_password_no_digits_or_letters">La contraseña debe contener letras y números</string>
     <string name="error_fill_all_fields">Por favor, completa todos los campos</string>
+    <string name="error_invalid_credentials">Correo o contraseña incorrectos</string>
+    <string name="error_user_exists">Ya existe un usuario con este correo</string>
     
     <!-- Main Screen -->
     <string name="main_welcome">Bienvenido</string>

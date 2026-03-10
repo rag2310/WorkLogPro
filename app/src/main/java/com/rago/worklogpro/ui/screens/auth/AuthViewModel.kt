@@ -74,12 +74,13 @@ class AuthViewModel @Inject constructor(
         val passwordResult = validatePasswordUseCase(state.password)
 
         if (!emailResult.successful) {
-            _uiState.update { it.copy(error = R.string.error_invalid_email) }
+            val errorRes = if (state.email.isBlank()) R.string.error_empty_email else R.string.error_invalid_email
+            _uiState.update { it.copy(error = errorRes) }
             return
         }
         
         if (!passwordResult.successful) {
-            _uiState.update { it.copy(error = R.string.error_password_too_short) } // Or more specific if usecase provided IDs
+            _uiState.update { it.copy(error = R.string.error_password_too_short) }
             return
         }
 
@@ -94,14 +95,14 @@ class AuthViewModel @Inject constructor(
                             email = "",
                             password = "",
                             fullName = "",
-                            isRegistration = false
+                            isRegistration = false,
+                            error = null
                         ) 
                     }
                     _effect.emit(AuthUiEffect.NavigateToHome)
                 },
                 onFailure = { error ->
-                    // In a real app we'd map this Exception to a string resource
-                    _uiState.update { it.copy(isLoading = false, error = R.string.error_fill_all_fields) }
+                    _uiState.update { it.copy(isLoading = false, error = R.string.error_invalid_credentials) }
                 }
             )
         }
@@ -119,7 +120,8 @@ class AuthViewModel @Inject constructor(
         val passwordResult = validatePasswordUseCase(state.password)
 
         if (!emailResult.successful) {
-            _uiState.update { it.copy(error = R.string.error_invalid_email) }
+            val errorRes = if (state.email.isBlank()) R.string.error_empty_email else R.string.error_invalid_email
+            _uiState.update { it.copy(error = errorRes) }
             return
         }
         
@@ -139,13 +141,19 @@ class AuthViewModel @Inject constructor(
                             email = "",
                             password = "",
                             fullName = "",
-                            isRegistration = false
+                            isRegistration = false,
+                            error = null
                         ) 
                     }
                     _effect.emit(AuthUiEffect.NavigateToHome)
                 },
                 onFailure = { error ->
-                    _uiState.update { it.copy(isLoading = false, error = R.string.error_fill_all_fields) }
+                    val errorRes = if (error.message?.contains("exists", ignoreCase = true) == true) {
+                        R.string.error_user_exists
+                    } else {
+                        R.string.error_fill_all_fields
+                    }
+                    _uiState.update { it.copy(isLoading = false, error = errorRes) }
                 }
             )
         }
