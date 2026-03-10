@@ -1,5 +1,6 @@
 package com.rago.worklogpro.ui.screens.auth
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -29,7 +30,7 @@ fun SplashScreen(
 }
 
 @Composable
-fun SplashContent() {
+private fun SplashContent() {
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.primary
@@ -50,9 +51,10 @@ fun SplashContent() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Light Mode")
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Dark Mode")
 @Composable
-fun SplashContentPreview() {
+private fun SplashContentPreview() {
     WorkLogProTheme {
         SplashContent()
     }

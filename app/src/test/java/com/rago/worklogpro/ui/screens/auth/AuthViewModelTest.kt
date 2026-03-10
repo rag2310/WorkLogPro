@@ -1,5 +1,6 @@
 package com.rago.worklogpro.ui.screens.auth
 
+import com.rago.worklogpro.R
 import com.rago.worklogpro.domain.model.User
 import com.rago.worklogpro.domain.usecase.*
 import kotlinx.coroutines.Dispatchers
@@ -77,19 +78,32 @@ class AuthViewModelTest {
         viewModel.onEvent(AuthUiEvent.OnToggleAuthMode)
 
         assertEquals("", viewModel.uiState.value.email)
-        assertTrue(viewModel.uiState.value.isRegistration)
+        assertTrue(viewModel.uiState.value.isRegistration) 
     }
 
     @Test
-    fun `login with invalid email returns error`() = runTest {
+    fun `toggle password visibility updates state`() {
+        assertFalse(viewModel.uiState.value.isPasswordVisible)
+        viewModel.onEvent(AuthUiEvent.OnTogglePasswordVisibility)
+        assertTrue(viewModel.uiState.value.isPasswordVisible)
+    }
+
+    @Test
+    fun `login with invalid email returns error resource id`() = runTest {
         val email = "invalid"
-        `when`(validateEmailUseCase(email)).thenReturn(ValidationResult(false, "Invalid email"))
+        `when`(validateEmailUseCase(email)).thenReturn(ValidationResult(false, "Error"))
         `when`(validatePasswordUseCase(anyString())).thenReturn(ValidationResult(true))
 
         viewModel.onEvent(AuthUiEvent.OnEmailChange(email))
         viewModel.onEvent(AuthUiEvent.OnLoginClick)
 
-        assertEquals("Invalid email", viewModel.uiState.value.error)
+        assertEquals(R.string.error_invalid_email, viewModel.uiState.value.error)
+    }
+
+    @Test
+    fun `input fields should not contain newlines`() {
+        viewModel.onEvent(AuthUiEvent.OnEmailChange("test\n@test.com\n"))
+        assertEquals("test@test.com", viewModel.uiState.value.email)
     }
 
     private fun anyString(): String = org.mockito.ArgumentMatchers.anyString()

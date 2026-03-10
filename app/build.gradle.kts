@@ -54,6 +54,7 @@ dependencies {
     // Compose
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.bundles.compose)
+    implementation(libs.androidx.compose.material.icons.extended)
     
     // Navigation 3
     implementation(libs.bundles.nav)

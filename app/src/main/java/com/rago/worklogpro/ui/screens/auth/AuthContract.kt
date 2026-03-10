@@ -5,11 +5,12 @@ import com.rago.worklogpro.domain.model.User
 data class AuthUiState(
     val isLoading: Boolean = false,
     val user: User? = null,
-    val error: String? = null,
+    val error: Int? = null,
     val email: String = "",
     val fullName: String = "",
     val password: String = "",
-    val isRegistration: Boolean = false
+    val isRegistration: Boolean = false,
+    val isPasswordVisible: Boolean = false
 )
 
 sealed interface AuthUiEvent {
@@ -19,6 +20,7 @@ sealed interface AuthUiEvent {
     object OnLoginClick : AuthUiEvent
     object OnRegisterClick : AuthUiEvent
     object OnToggleAuthMode : AuthUiEvent
+    object OnTogglePasswordVisibility : AuthUiEvent
     object OnDismissError : AuthUiEvent
 }
 

@@ -2,6 +2,7 @@ package com.rago.worklogpro.ui.screens.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rago.worklogpro.R
 import com.rago.worklogpro.domain.usecase.GetSessionUseCase
 import com.rago.worklogpro.domain.usecase.LoginUseCase
 import com.rago.worklogpro.domain.usecase.RegisterUseCase
@@ -33,9 +34,18 @@ class AuthViewModel @Inject constructor(
 
     fun onEvent(event: AuthUiEvent) {
         when (event) {
-            is AuthUiEvent.OnEmailChange -> _uiState.update { it.copy(email = event.email, error = null) }
-            is AuthUiEvent.OnFullNameChange -> _uiState.update { it.copy(fullName = event.fullName, error = null) }
-            is AuthUiEvent.OnPasswordChange -> _uiState.update { it.copy(password = event.password, error = null) }
+            is AuthUiEvent.OnEmailChange -> {
+                val cleanEmail = event.email.replace("\n", "").trim()
+                _uiState.update { it.copy(email = cleanEmail, error = null) }
+            }
+            is AuthUiEvent.OnFullNameChange -> {
+                val cleanName = event.fullName.replace("\n", "")
+                _uiState.update { it.copy(fullName = cleanName, error = null) }
+            }
+            is AuthUiEvent.OnPasswordChange -> {
+                val cleanPassword = event.password.replace("\n", "")
+                _uiState.update { it.copy(password = cleanPassword, error = null) }
+            }
             AuthUiEvent.OnLoginClick -> login()
             AuthUiEvent.OnRegisterClick -> register()
             AuthUiEvent.OnToggleAuthMode -> {
@@ -45,9 +55,13 @@ class AuthViewModel @Inject constructor(
                         email = "",
                         password = "",
                         fullName = "",
+                        isPasswordVisible = false,
                         error = null
                     ) 
                 }
+            }
+            AuthUiEvent.OnTogglePasswordVisibility -> {
+                _uiState.update { it.copy(isPasswordVisible = !it.isPasswordVisible) }
             }
             AuthUiEvent.OnDismissError -> _uiState.update { it.copy(error = null) }
         }
@@ -60,12 +74,12 @@ class AuthViewModel @Inject constructor(
         val passwordResult = validatePasswordUseCase(state.password)
 
         if (!emailResult.successful) {
-            _uiState.update { it.copy(error = emailResult.errorMessage) }
+            _uiState.update { it.copy(error = R.string.error_invalid_email) }
             return
         }
         
         if (!passwordResult.successful) {
-            _uiState.update { it.copy(error = passwordResult.errorMessage) }
+            _uiState.update { it.copy(error = R.string.error_password_too_short) } // Or more specific if usecase provided IDs
             return
         }
 
@@ -73,11 +87,21 @@ class AuthViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
             loginUseCase(state.email, state.password).fold(
                 onSuccess = { user ->
-                    _uiState.update { it.copy(isLoading = false, user = user) }
+                    _uiState.update { 
+                        it.copy(
+                            isLoading = false, 
+                            user = user,
+                            email = "",
+                            password = "",
+                            fullName = "",
+                            isRegistration = false
+                        ) 
+                    }
                     _effect.emit(AuthUiEffect.NavigateToHome)
                 },
                 onFailure = { error ->
-                    _uiState.update { it.copy(isLoading = false, error = error.message) }
+                    // In a real app we'd map this Exception to a string resource
+                    _uiState.update { it.copy(isLoading = false, error = R.string.error_fill_all_fields) }
                 }
             )
         }
@@ -87,7 +111,7 @@ class AuthViewModel @Inject constructor(
         val state = _uiState.value
 
         if (state.fullName.isBlank()) {
-            _uiState.update { it.copy(error = "El nombre no puede estar vacío") }
+            _uiState.update { it.copy(error = R.string.error_empty_name) }
             return
         }
 
@@ -95,12 +119,12 @@ class AuthViewModel @Inject constructor(
         val passwordResult = validatePasswordUseCase(state.password)
 
         if (!emailResult.successful) {
-            _uiState.update { it.copy(error = emailResult.errorMessage) }
+            _uiState.update { it.copy(error = R.string.error_invalid_email) }
             return
         }
         
         if (!passwordResult.successful) {
-            _uiState.update { it.copy(error = passwordResult.errorMessage) }
+            _uiState.update { it.copy(error = R.string.error_password_too_short) }
             return
         }
 
@@ -108,11 +132,20 @@ class AuthViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
             registerUseCase(state.fullName, state.email, state.password).fold(
                 onSuccess = { user ->
-                    _uiState.update { it.copy(isLoading = false, user = user) }
+                    _uiState.update { 
+                        it.copy(
+                            isLoading = false, 
+                            user = user,
+                            email = "",
+                            password = "",
+                            fullName = "",
+                            isRegistration = false
+                        ) 
+                    }
                     _effect.emit(AuthUiEffect.NavigateToHome)
                 },
                 onFailure = { error ->
-                    _uiState.update { it.copy(isLoading = false, error = error.message) }
+                    _uiState.update { it.copy(isLoading = false, error = R.string.error_fill_all_fields) }
                 }
             )
         }

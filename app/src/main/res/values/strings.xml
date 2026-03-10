@@ -1,3 +1,27 @@
 <resources>
     <string name="app_name">WorkLog Pro</string>
+    
+    <!-- Auth Screen -->
+    <string name="auth_login">Iniciar Sesión</string>
+    <string name="auth_register">Registrarse</string>
+    <string name="auth_full_name">Nombre Completo</string>
+    <string name="auth_email">Correo Electrónico</string>
+    <string name="auth_password">Contraseña</string>
+    <string name="auth_create_account">Crear Cuenta</string>
+    <string name="auth_sign_in">Entrar</string>
+    <string name="auth_already_have_account">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="auth_dont_have_account">¿No tienes cuenta? Regístrate</string>
+    <string name="auth_toggle_password_visibility">Cambiar visibilidad de contraseña</string>
+    
+    <!-- Validation Errors -->
+    <string name="error_empty_name">El nombre no puede estar vacío</string>
+    <string name="error_empty_email">El correo no puede estar vacío</string>
+    <string name="error_invalid_email">Ese no es un correo válido</string>
+    <string name="error_password_too_short">La contraseña debe tener al menos 8 caracteres</string>
+    <string name="error_password_no_digits_or_letters">La contraseña debe contener letras y números</string>
+    <string name="error_fill_all_fields">Por favor, completa todos los campos</string>
+    
+    <!-- Main Screen -->
+    <string name="main_welcome">Bienvenido</string>
+    <string name="main_logout">Cerrar Sesión</string>
 </resources>
